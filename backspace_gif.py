@@ -15,8 +15,12 @@ def afficher_gif():
     try:
         fenetre = tk.Tk()
         fenetre.title("Dacat !")
-        # Met la fenêtre au premier plan
         fenetre.attributes('-topmost', True)
+
+        # Rendre la fenêtre transparente et sans bordure
+        fenetre.overrideredirect(True)
+        fenetre.attributes('-alpha', 0.9)
+        fenetre.attributes('-transparentcolor', 'gray')
 
         # Charger le GIF avec Pillow
         img_gif = Image.open(gif_path)
@@ -24,22 +28,35 @@ def afficher_gif():
 
         try:
             while True:
-                frames.append(ImageTk.PhotoImage(img_gif.copy()))
+                # Redimensionner chaque frame (50% de la taille originale)
+                frame = img_gif.copy()
+                new_size = (frame.width // 2, frame.height // 2)
+                frame = frame.resize(new_size, Image.LANCZOS)
+                frames.append(ImageTk.PhotoImage(frame))
                 img_gif.seek(len(frames))
         except EOFError:
             pass
 
-        label = tk.Label(fenetre)
+        label = tk.Label(fenetre, bg='gray')
         label.pack()
 
         def animer(indice=0):
-            # Boucle l'animation
             frame = frames[indice % len(frames)]
             label.config(image=frame)
-            label.image = frame  # Protection contre le vidage mémoire
+            label.image = frame
             fenetre.after(100, animer, indice + 1)
 
         animer()
+
+        # Positionner la fenêtre en bas à droite
+        fenetre.update_idletasks()  # S'assurer que la fenêtre est initialisée
+        screen_width = fenetre.winfo_screenwidth()
+        screen_height = fenetre.winfo_screenheight()
+        window_width = frames[0].width()
+        window_height = frames[0].height()
+        x = screen_width - window_width - 10  # 10 pixels de marge
+        y = screen_height - window_height - 10  # 10 pixels de marge
+        fenetre.geometry(f"{window_width}x{window_height}+{x}+{y}")
 
         # Fermer automatiquement après 3 secondes
         fenetre.after(3000, fenetre.destroy)
