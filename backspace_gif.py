@@ -1,7 +1,7 @@
 import tkinter as tk
 import os
 from PIL import Image, ImageTk
-from py
+import keyboard
 
 def afficher_gif():
     # Chemin absolu vers le GIF
@@ -47,7 +47,6 @@ def afficher_gif():
 
     except Exception as e:
         print(f"Erreur : {e}")
-
 
 # Écouter la touche Backspace
 keyboard.on_press_key("backspace", lambda _: afficher_gif())
