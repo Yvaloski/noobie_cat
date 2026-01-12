@@ -1,1 +1,1 @@
-pip install keyboard pillow
+pip install pynput pillow

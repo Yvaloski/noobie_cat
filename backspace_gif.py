@@ -1,8 +1,9 @@
 import tkinter as tk
 import os
-import keyboard
 from PIL import Image, ImageTk
-
+from pynput import keyboard
+import threading
+import time
 
 def afficher_gif():
     # Chemin absolu vers le GIF
@@ -49,11 +50,12 @@ def afficher_gif():
     except Exception as e:
         print(f"Erreur : {e}")
 
-
-# Écouter la touche Backspace
-keyboard.on_press_key("backspace", lambda _: afficher_gif())
+def on_press(key):
+    if key == keyboard.Key.backspace:
+        afficher_gif()
 
 print("Prêt ! Appuyez sur 'Retour Arrière' (Backspace).")
-print("Note : Si rien ne se passe, lancez PyCharm en mode Administrateur.")
+print("Appuyez sur Ctrl+C dans le terminal pour quitter.")
 
-keyboard.wait()
+with keyboard.Listener(on_press=on_press) as listener:
+    listener.join()
