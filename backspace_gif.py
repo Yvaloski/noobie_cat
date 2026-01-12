@@ -3,6 +3,7 @@ import tkinter as tk
 from PIL import Image, ImageTk
 import os
 import threading
+import time
 
 def afficher_gif():
     def fermer_apres_delai():
