@@ -1,53 +1,59 @@
-import keyboard
 import tkinter as tk
-from PIL import Image, ImageTk
 import os
-import threading
-import time
+import keyboard
+from PIL import Image, ImageTk
+
 
 def afficher_gif():
-    def fermer_apres_delai():
-        time.sleep(3)
-        fenetre.destroy()
+    # Chemin absolu vers le GIF
+    base_dir = os.path.dirname(__file__)
+    gif_path = os.path.join(base_dir, "dacat.gif")
 
-    gif_path = os.path.join(os.path.dirname(__file__), "dacat.gif")
+    if not os.path.exists(gif_path):
+        print(f"Erreur : Le fichier {gif_path} est introuvable.")
+        return
 
     try:
         fenetre = tk.Tk()
-        fenetre.title("GIF Display")
+        fenetre.title("Dacat !")
+        # Met la fenêtre au premier plan
+        fenetre.attributes('-topmost', True)
 
         # Charger le GIF avec Pillow
-        gif = Image.open(gif_path)
+        img_gif = Image.open(gif_path)
         frames = []
+
         try:
             while True:
-                frames.append(ImageTk.PhotoImage(gif.copy()))
-                gif.seek(len(frames))  # Passer à l'image suivante
+                frames.append(ImageTk.PhotoImage(img_gif.copy()))
+                img_gif.seek(len(frames))
         except EOFError:
-            pass  # Fin du GIF
+            pass
 
-        # Créer un label pour afficher le GIF
         label = tk.Label(fenetre)
         label.pack()
 
         def animer(indice=0):
-            if indice < len(frames):
-                label.config(image=frames[indice])
-                fenetre.after(100, animer, indice + 1)  # 100ms entre les frames
+            # Boucle l'animation
+            frame = frames[indice % len(frames)]
+            label.config(image=frame)
+            label.image = frame  # Protection contre le vidage mémoire
+            fenetre.after(100, animer, indice + 1)
 
-        # Lancer l'animation
         animer()
 
-        # Fermer la fenêtre après 3 secondes
-        threading.Thread(target=fermer_apres_delai, daemon=True).start()
-
+        # Fermer automatiquement après 3 secondes
+        fenetre.after(3000, fenetre.destroy)
         fenetre.mainloop()
 
     except Exception as e:
         print(f"Erreur : {e}")
 
+
 # Écouter la touche Backspace
 keyboard.on_press_key("backspace", lambda _: afficher_gif())
 
-print("Appuyez sur Backspace pour afficher le GIF. (Ctrl+C pour quitter)")
+print("Prêt ! Appuyez sur 'Retour Arrière' (Backspace).")
+print("Note : Si rien ne se passe, lancez PyCharm en mode Administrateur.")
+
 keyboard.wait()
