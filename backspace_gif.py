@@ -2,6 +2,7 @@ import tkinter as tk
 import os
 from PIL import Image, ImageTk
 import keyboard
+import sys
 
 def afficher_gif():
     # Chemin absolu vers le GIF
@@ -13,6 +14,14 @@ def afficher_gif():
         return
 
     try:
+        # Vérifier si tkinter est disponible
+        try:
+            tk.Tk().destroy()
+        except tk.TclError as e:
+            print(f"Erreur Tkinter : {e}")
+            print("Assurez-vous que Tkinter est installé et que l'environnement graphique est disponible.")
+            return
+
         fenetre = tk.Tk()
         fenetre.title("Dacat !")
         fenetre.attributes('-topmost', True)
@@ -23,52 +32,76 @@ def afficher_gif():
         fenetre.attributes('-transparentcolor', 'gray')
 
         # Charger le GIF avec Pillow
-        img_gif = Image.open(gif_path)
-        frames = []
-
         try:
-            while True:
-                # Redimensionner chaque frame (50% de la taille originale)
-                frame = img_gif.copy()
-                new_size = (frame.width // 2, frame.height // 2)
-                frame = frame.resize(new_size, Image.LANCZOS)
-                frames.append(ImageTk.PhotoImage(frame))
-                img_gif.seek(len(frames))
-        except EOFError:
-            pass
+            img_gif = Image.open(gif_path)
+            frames = []
+
+            try:
+                while True:
+                    # Redimensionner chaque frame (50% de la taille originale)
+                    frame = img_gif.copy()
+                    new_size = (frame.width // 2, frame.height // 2)
+                    frame = frame.resize(new_size, Image.LANCZOS)
+                    frames.append(ImageTk.PhotoImage(frame))
+                    img_gif.seek(len(frames))
+            except EOFError:
+                pass
+
+            if not frames:
+                print("Erreur : Le GIF ne contient aucune frame valide.")
+                return
+
+        except Exception as e:
+            print(f"Erreur lors du chargement du GIF : {e}")
+            return
 
         label = tk.Label(fenetre, bg='gray')
         label.pack()
 
         def animer(indice=0):
-            frame = frames[indice % len(frames)]
-            label.config(image=frame)
-            label.image = frame
-            fenetre.after(100, animer, indice + 1)
+            try:
+                frame = frames[indice % len(frames)]
+                label.config(image=frame)
+                label.image = frame
+                fenetre.after(100, animer, indice + 1)
+            except Exception as e:
+                print(f"Erreur lors de l'animation : {e}")
 
         animer()
 
         # Positionner la fenêtre en bas à droite
-        fenetre.update_idletasks()  # S'assurer que la fenêtre est initialisée
-        screen_width = fenetre.winfo_screenwidth()
-        screen_height = fenetre.winfo_screenheight()
-        window_width = frames[0].width()
-        window_height = frames[0].height()
-        x = screen_width - window_width - 10  # 10 pixels de marge
-        y = screen_height - window_height - 10  # 10 pixels de marge
-        fenetre.geometry(f"{window_width}x{window_height}+{x}+{y}")
+        try:
+            fenetre.update_idletasks()
+            screen_width = fenetre.winfo_screenwidth()
+            screen_height = fenetre.winfo_screenheight()
+            window_width = frames[0].width()
+            window_height = frames[0].height()
+            x = screen_width - window_width - 10
+            y = screen_height - window_height - 10
+            fenetre.geometry(f"{window_width}x{window_height}+{x}+{y}")
+        except Exception as e:
+            print(f"Erreur de positionnement : {e}")
+            fenetre.geometry("+0+0")  # Position par défaut
 
         # Fermer automatiquement après 3 secondes
         fenetre.after(3000, fenetre.destroy)
         fenetre.mainloop()
 
     except Exception as e:
-        print(f"Erreur : {e}")
+        print(f"Erreur générale : {e}")
 
-# Écouter la touche Backspace
-keyboard.on_press_key("backspace", lambda _: afficher_gif())
+def main():
+    try:
+        # Écouter la touche Backspace
+        keyboard.on_press_key("backspace", lambda _: afficher_gif())
+        print("Prêt ! Appuyez sur 'Retour Arrière' (Backspace).")
+        print("Note : Si rien ne se passe, lancez PyCharm en mode Administrateur.")
+        keyboard.wait()
+    except keyboard.KeyboardInterrupt:
+        print("\nArrêt du programme.")
+    except Exception as e:
+        print(f"Erreur lors de l'écoute du clavier : {e}")
+        print("Assurez-vous d'avoir les droits administrateur et que le programme est lancé dans un environnement compatible.")
 
-print("Prêt ! Appuyez sur 'Retour Arrière' (Backspace).")
-print("Note : Si rien ne se passe, lancez PyCharm en mode Administrateur.")
-
-keyboard.wait()
+if __name__ == '__main__':
+    main()
