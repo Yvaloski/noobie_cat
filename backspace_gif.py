@@ -84,7 +84,7 @@ def afficher_gif():
             fenetre.geometry("+0+0")  # Position par défaut
 
         # Fermer automatiquement après 3 secondes
-        fenetre.after(3000, fenetre.destroy)
+        fenetre.after(1500, fenetre.destroy)
         fenetre.mainloop()
 
     except Exception as e:
@@ -97,8 +97,9 @@ def main():
         print("Prêt ! Appuyez sur 'Retour Arrière' (Backspace).")
         print("Note : Si rien ne se passe, lancez PyCharm en mode Administrateur.")
         keyboard.wait()
-    except keyboard.KeyboardInterrupt:
+    except keyboard.on_press_key("escape"):
         print("\nArrêt du programme.")
+
     except Exception as e:
         print(f"Erreur lors de l'écoute du clavier : {e}")
         print("Assurez-vous d'avoir les droits administrateur et que le programme est lancé dans un environnement compatible.")
