@@ -7,7 +7,7 @@ import sys
 def afficher_gif():
     # Chemin absolu vers le GIF
     base_dir = os.path.dirname(__file__)
-    gif_path = os.path.join(base_dir, "dacat.gif")
+    gif_path = os.path.join(base_dir, "noobiecat.gif")
 
     if not os.path.exists(gif_path):
         print(f"Erreur : Le fichier {gif_path} est introuvable.")
