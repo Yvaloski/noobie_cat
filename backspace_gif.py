@@ -96,10 +96,11 @@ def main():
         keyboard.on_press_key("backspace", lambda _: afficher_gif())
         print("Prêt ! Appuyez sur 'Retour Arrière' (Backspace).")
         print("Note : Si rien ne se passe, lancez PyCharm en mode Administrateur.")
-        keyboard.wait()
-    except keyboard.on_press_key("escape"):
-        print("\nArrêt du programme.")
 
+        # Écouter la touche Échap pour quitter
+        keyboard.on_press_key("escape", lambda _: sys.exit(0))
+
+        keyboard.wait()
     except Exception as e:
         print(f"Erreur lors de l'écoute du clavier : {e}")
         print("Assurez-vous d'avoir les droits administrateur et que le programme est lancé dans un environnement compatible.")
